@@ -1,4 +1,5 @@
 📧 Secure Email Authentication Gateway (SPF, DKIM, DMARC)
+
 📌 1. Introduction
 
 Anyone can write a fake "From" address on an email, and attackers use this for spoofing and phishing 🎣. SPF, DKIM and DMARC are three DNS-based checks that let the receiving server decide whether an email is genuine.
