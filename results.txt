@@ -1,0 +1,172 @@
+
+============================================================
+ DMARC POLICY = none
+============================================================
+
+######## 1. LEGIT: authorized IP + signed
+Sent from IP 203.0.113.5, envelope alice@example.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : example.test
+
+SPF   : PASS  (aligned: True)
+DKIM  : PASS  d=example.test
+DMARC : PASS  policy=NONE
+
+Alignment verdict (DMARC would): PASS
+>>> RECEIVER ACTION: DELIVERED
+
+######## 2. SPOOF: attacker IP, forged From, no signature
+Sent from IP 198.51.100.99, envelope ceo@example.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : example.test
+
+SPF   : FAIL  (aligned: False)
+DKIM  : NONE  d=-
+DMARC : FAIL  policy=NONE
+
+Alignment verdict (DMARC would): FAIL
+
+Warnings:
+  ! No DKIM-Signature header present.
+>>> RECEIVER ACTION: DELIVERED
+
+######## 3. FORWARDED: signed mail via a mailing list/forwarder (SPF fails, DKIM saves it)
+Sent from IP 192.0.2.77, envelope alice@example.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : example.test
+
+SPF   : FAIL  (aligned: False)
+DKIM  : PASS  d=example.test
+DMARC : PASS  policy=NONE
+
+Alignment verdict (DMARC would): PASS
+>>> RECEIVER ACTION: DELIVERED
+
+######## 4. TAMPERED: signature copied, body changed, sent from attacker IP
+Sent from IP 198.51.100.99, envelope ceo@example.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : example.test
+
+SPF   : FAIL  (aligned: False)
+DKIM  : FAIL  d=example.test
+DMARC : FAIL  policy=NONE
+
+Alignment verdict (DMARC would): FAIL
+>>> RECEIVER ACTION: DELIVERED
+
+######## 5. LOOKALIKE: attacker's own SPF passes, but From: is forged (alignment fails)
+Sent from IP 198.51.100.99, envelope bounce@evil.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : evil.test
+
+SPF   : PASS  (aligned: False)
+DKIM  : NONE  d=-
+DMARC : FAIL  policy=NONE
+
+Alignment verdict (DMARC would): FAIL
+
+Warnings:
+  ! No DKIM-Signature header present.
+  ! SPF passed but domain not aligned with From: (common spoofing trick).
+>>> RECEIVER ACTION: DELIVERED
+
+============================================================
+ DMARC POLICY = reject
+============================================================
+
+######## 1. LEGIT: authorized IP + signed
+Sent from IP 203.0.113.5, envelope alice@example.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : example.test
+
+SPF   : PASS  (aligned: True)
+DKIM  : PASS  d=example.test
+DMARC : PASS  policy=REJECT
+
+Alignment verdict (DMARC would): PASS
+>>> RECEIVER ACTION: DELIVERED
+
+######## 2. SPOOF: attacker IP, forged From, no signature
+Sent from IP 198.51.100.99, envelope ceo@example.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : example.test
+
+SPF   : FAIL  (aligned: False)
+DKIM  : NONE  d=-
+DMARC : FAIL  policy=REJECT
+
+Alignment verdict (DMARC would): FAIL
+
+Warnings:
+  ! No DKIM-Signature header present.
+>>> RECEIVER ACTION: REJECTED
+
+######## 3. FORWARDED: signed mail via a mailing list/forwarder (SPF fails, DKIM saves it)
+Sent from IP 192.0.2.77, envelope alice@example.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : example.test
+
+SPF   : FAIL  (aligned: False)
+DKIM  : PASS  d=example.test
+DMARC : PASS  policy=REJECT
+
+Alignment verdict (DMARC would): PASS
+>>> RECEIVER ACTION: DELIVERED
+
+######## 4. TAMPERED: signature copied, body changed, sent from attacker IP
+Sent from IP 198.51.100.99, envelope ceo@example.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : example.test
+
+SPF   : FAIL  (aligned: False)
+DKIM  : FAIL  d=example.test
+DMARC : FAIL  policy=REJECT
+
+Alignment verdict (DMARC would): FAIL
+>>> RECEIVER ACTION: REJECTED
+
+######## 5. LOOKALIKE: attacker's own SPF passes, but From: is forged (alignment fails)
+Sent from IP 198.51.100.99, envelope bounce@evil.test
+========================================================
+ EMAIL AUTHENTICATION SUMMARY
+========================================================
+From domain : example.test
+Return-Path : evil.test
+
+SPF   : PASS  (aligned: False)
+DKIM  : NONE  d=-
+DMARC : FAIL  policy=REJECT
+
+Alignment verdict (DMARC would): FAIL
+
+Warnings:
+  ! No DKIM-Signature header present.
+  ! SPF passed but domain not aligned with From: (common spoofing trick).
+>>> RECEIVER ACTION: REJECTED
